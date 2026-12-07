@@ -12,11 +12,13 @@ import numpy as np
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from net import Net, load_data
 
 HERE = Path(__file__).parent
 app = FastAPI()
+app.mount("/vendor", StaticFiles(directory=Path(__file__).parent / "vendor"), name="vendor")
 
 net = Net()
 net.load(HERE / "weights.npz")
