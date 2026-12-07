@@ -1,0 +1,52 @@
+# Neural Net X-ray
+
+A tiny neural network that recognizes handwritten digits, built from scratch with NumPy (no PyTorch, no TensorFlow), and shown live in 3D so you can **see it think**, and **break it on purpose**.
+
+Draw a digit on your phone. The big screen lights up: every ball is a neuron, every line is a connection. Cyan lines excite, magenta lines inhibit.
+
+## What it does
+
+- **Draw on your phone**: open `/draw`, write a digit 0-9, and the network guesses it in real time while you draw.
+- **3D X-ray view**: the big screen shows all four layers (784 -> 16 -> 16 -> 10) and how the signal flows through them.
+- **Kill neurons**: click a hidden neuron to switch it off and watch accuracy drop. Kill one or two and almost nothing changes (the net has backups). Kill many in one layer and it starts to fail.
+- **Add noise**: scramble the weights and watch the net fall apart. Hit *reset* to fix it.
+
+## How it works
+
+1. Your drawing is cropped, scaled to fit a 20x20 box and centered by its center of mass inside a 28x28 image, the same recipe used to make MNIST. The page shows this as "what the net sees".
+2. The 784 pixels go to the server over a WebSocket.
+3. The network (two hidden layers of 16 neurons, ReLU, softmax output) predicts the digit.
+4. The server sends every layer's activations to the big screen, which draws them in Three.js.
+
+The network is trained on MNIST (60,000 handwritten digits) and reaches about **95% test accuracy**. Training uses random shifts so it does not depend on the exact position of the digit.
+
+## Run it
+
+```bash
+python3 -m venv venv
+source venv/bin/activate        # fish: source venv/bin/activate.fish
+pip install -r requirements.txt
+
+python net.py                   # downloads MNIST once (~11 MB) and trains (1-2 min)
+python server.py
+```
+
+- Big screen: http://localhost:8000
+- Phone (same wifi): `http://YOUR_LAPTOP_IP:8000/draw`
+  Find your IP with `hostname -I`. It must be `http://`, not `https://`.
+
+If the phone cannot connect, check the firewall (`sudo ufw allow 8000`) or use your phone's hotspot, since some wifi networks block devices from talking to each other.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `net.py` | The neural network, training and MNIST loading (NumPy only) |
+| `server.py` | FastAPI + WebSocket server connecting phone and big screen |
+| `xray.html` | The 3D big-screen view (Three.js) |
+| `draw.html` | The phone drawing page |
+| `weights.npz` | The trained weights |
+
+## Why
+
+AI often feels like magic, a black box nobody understands. This project shows it is just lots of simple neurons passing numbers to each other, and that you can see exactly what happens when you damage it.
