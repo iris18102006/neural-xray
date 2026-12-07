@@ -1,4 +1,3 @@
 numpy
-scikit-learn
 fastapi
 uvicorn[standard]
