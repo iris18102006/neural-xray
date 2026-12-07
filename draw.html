@@ -19,37 +19,52 @@
 <h1>draw a digit 0-9</h1>
 <canvas id="c" width="280" height="280"></canvas>
 <div id="pred">?</div>
+<div style="font-size:11px;opacity:.6">what the net sees</div>
+<canvas id="pv" width="28" height="28" style="width:112px;height:112px;image-rendering:pixelated;touch-action:auto;margin-bottom:12px"></canvas><br>
 <button id="clear">clear</button>
 
 <script>
 const c = document.getElementById('c'), ctx = c.getContext('2d', { willReadFrequently: true });
-ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff';
+ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff';
 const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
 ws.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.type === 'activations') document.getElementById('pred').textContent = m.pred;
 };
 
-function toPixels() {                       // drawing -> centered, resized -> 8x8 grid, values 0..1
+function toPixels() {                       // drawing -> 28x28 the way MNIST digits are made
   const W = 280, d0 = ctx.getImageData(0, 0, W, W).data;
   let x0 = W, y0 = W, x1 = -1, y1 = -1;     // 1. bounding box of the ink
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++)
     if (d0[(y * W + x) * 4] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) return new Array(64).fill(0);
-  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = 190 / Math.max(bw, bh);   // 2. fit longest side to ~6 of 8 cells
+  if (x1 < 0) return new Array(784).fill(0);
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = 200 / Math.max(bw, bh);   // 2. longest side -> 20 of 28 px
   const off = document.createElement('canvas'); off.width = off.height = W;
   const o = off.getContext('2d', { willReadFrequently: true });
-  o.fillStyle = '#000'; o.fillRect(0, 0, W, W);
-  o.drawImage(c, x0, y0, bw, bh, (W - bw * k) / 2, (W - bh * k) / 2, bw * k, bh * k);  // 3. centered
-  const d = o.getImageData(0, 0, W, W).data, out = [];
-  for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {                // 4. average 35x35 blocks
+  o.fillStyle = '#000'; o.fillRect(0, 0, W, W); o.imageSmoothingQuality = 'high';
+  o.drawImage(c, x0, y0, bw, bh, (W - bw * k) / 2, (W - bh * k) / 2, bw * k, bh * k);
+  const d = o.getImageData(0, 0, W, W).data, a = new Float32Array(784);
+  for (let r = 0; r < 28; r++) for (let q = 0; q < 28; q++) {             // 3. average 10x10 blocks -> 28x28
     let sum = 0;
-    for (let y = 0; y < 35; y++) for (let x = 0; x < 35; x++)
-      sum += d[((r * 35 + y) * W + (q * 35 + x)) * 4];
-    out.push(sum / (35 * 35 * 255));
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) sum += d[((r * 10 + y) * W + (q * 10 + x)) * 4];
+    a[r * 28 + q] = sum / (100 * 255);
+  }
+  let m = 0, cx = 0, cy = 0;                // 4. centre of mass -> middle of the image
+  for (let i = 0; i < 784; i++) { m += a[i]; cx += a[i] * (i % 28); cy += a[i] * Math.floor(i / 28); }
+  const sx = Math.round(13.5 - cx / m), sy = Math.round(13.5 - cy / m), out = new Array(784).fill(0);
+  for (let r = 0; r < 28; r++) for (let q = 0; q < 28; q++) {
+    const nr = r + sy, nq = q + sx;
+    if (nr >= 0 && nr < 28 && nq >= 0 && nq < 28) out[nr * 28 + nq] = a[r * 28 + q];
   }
   const mx = Math.max(...out);
-  return mx > 0 ? out.map(v => v / mx) : out;
+  const res = mx > 0 ? out.map(v => v / mx) : out;
+  showPreview(res);
+  return res;
+}
+function showPreview(px) {                  // what the net actually sees
+  const pc = document.getElementById('pv').getContext('2d'), im = pc.createImageData(28, 28);
+  px.forEach((v, i) => { im.data[i * 4] = 0; im.data[i * 4 + 1] = v * 255; im.data[i * 4 + 2] = v * 255; im.data[i * 4 + 3] = 255; });
+  pc.putImageData(im, 0, 0);
 }
 let last = 0;
 function push(force) {
@@ -64,7 +79,7 @@ const xy = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.le
 c.addEventListener('pointerdown', e => { drawing = true; const [x, y] = xy(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y); ctx.stroke(); });
 c.addEventListener('pointermove', e => { if (!drawing) return; const [x, y] = xy(e); ctx.lineTo(x, y); ctx.stroke(); push(false); });
 addEventListener('pointerup', () => { if (drawing) { drawing = false; push(true); } });
-document.getElementById('clear').onclick = () => { ctx.clearRect(0, 0, 280, 280); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 280, 280); document.getElementById('pred').textContent = '?'; };
+document.getElementById('clear').onclick = () => { ctx.clearRect(0, 0, 280, 280); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 280, 280); document.getElementById('pred').textContent = '?'; showPreview(new Array(784).fill(0)); };
 document.getElementById('clear').click();
 </script>
 </body>
