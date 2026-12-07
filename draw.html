@@ -30,13 +30,23 @@ ws.onmessage = e => {
   if (m.type === 'activations') document.getElementById('pred').textContent = m.pred;
 };
 
-function toPixels() {                       // 280x280 canvas -> 8x8 grid, values 0..1
-  const d = ctx.getImageData(0, 0, 280, 280).data, out = [];
-  for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {
-    let s = 0;
+function toPixels() {                       // drawing -> centered, resized -> 8x8 grid, values 0..1
+  const W = 280, d0 = ctx.getImageData(0, 0, W, W).data;
+  let x0 = W, y0 = W, x1 = -1, y1 = -1;     // 1. bounding box of the ink
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++)
+    if (d0[(y * W + x) * 4] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return new Array(64).fill(0);
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = 190 / Math.max(bw, bh);   // 2. fit longest side to ~6 of 8 cells
+  const off = document.createElement('canvas'); off.width = off.height = W;
+  const o = off.getContext('2d', { willReadFrequently: true });
+  o.fillStyle = '#000'; o.fillRect(0, 0, W, W);
+  o.drawImage(c, x0, y0, bw, bh, (W - bw * k) / 2, (W - bh * k) / 2, bw * k, bh * k);  // 3. centered
+  const d = o.getImageData(0, 0, W, W).data, out = [];
+  for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {                // 4. average 35x35 blocks
+    let sum = 0;
     for (let y = 0; y < 35; y++) for (let x = 0; x < 35; x++)
-      s += d[((r * 35 + y) * 280 + (q * 35 + x)) * 4];
-    out.push(s / (35 * 35 * 255));
+      sum += d[((r * 35 + y) * W + (q * 35 + x)) * 4];
+    out.push(sum / (35 * 35 * 255));
   }
   const mx = Math.max(...out);
   return mx > 0 ? out.map(v => v / mx) : out;
