@@ -1,12 +1,12 @@
 """
 Neural Net X-ray: tiny MLP from scratch (NumPy only).
-Architecture: 64 -> 16 -> 16 -> 10  (8x8 digit images, small enough to draw in 3D)
+Architecture: 784 -> 16 -> 16 -> 10  (28x28 MNIST handwriting)
 """
 import numpy as np
-from sklearn.datasets import load_digits
-from sklearn.model_selection import train_test_split
+import os
+import urllib.request
 
-SIZES = [64, 16, 16, 10]
+SIZES = [784, 16, 16, 10]
 
 
 def relu(x):
@@ -90,47 +90,37 @@ class Net:
         self.b = [d[f"b{i}"] for i in range(len(self.b))]
 
 
+MNIST_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz"
+MNIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mnist.npz")
+
+
 def load_data():
-    d = load_digits()
-    X = d.data / 16.0  # pixels are 0..16
-    y = d.target
-    return train_test_split(X, y, test_size=0.2, random_state=0)
+    """Returns Xtr, Xte, ytr, yte. Pixels are flat 784 vectors in 0..1. Downloads MNIST once (~11 MB)."""
+    if not os.path.exists(MNIST_FILE):
+        print("downloading MNIST (one time, ~11 MB)...")
+        urllib.request.urlretrieve(MNIST_URL, MNIST_FILE)
+    d = np.load(MNIST_FILE)
+    Xtr = d["x_train"].reshape(-1, 784).astype(np.float32) / 255.0
+    Xte = d["x_test"].reshape(-1, 784).astype(np.float32) / 255.0
+    return Xtr, Xte, d["y_train"].astype(int), d["y_test"].astype(int)
 
 
-def _shift(X, dx, dy):
-    """Move each 8x8 image by (dx, dy) pixels, filling the edge with zeros."""
-    img = X.reshape(-1, 8, 8)
-    out = np.zeros_like(img)
-    for k in range(len(img)):
-        sy, sx = dy[k], dx[k]
-        src = img[k][max(0, -sy):8 - max(0, sy), max(0, -sx):8 - max(0, sx)]
-        out[k][max(0, sy):max(0, sy) + src.shape[0], max(0, sx):max(0, sx) + src.shape[1]] = src
-    return out.reshape(len(X), -1)
-
-
-def augment(X, rng, p_shift=0.5, bright=0.7, noise=0.04):
-    """Make messy copies: random 1px shifts, fainter strokes, noise (like phone drawings)."""
-    n = len(X)
-    moved = rng.random(n) < p_shift
-    dx = np.where(moved, rng.integers(-1, 2, n), 0)
-    dy = np.where(moved, rng.integers(-1, 2, n), 0)
-    Xa = _shift(X, dx, dy) * rng.uniform(bright, 1.0, (n, 1)) + rng.normal(0, noise, X.shape)
-    return np.clip(Xa, 0, 1)
+def shift_batch(X, rng, m=2):
+    """Slide a whole batch of 28x28 images by up to m pixels, so the net doesn't depend on exact position."""
+    dy, dx = rng.integers(-m, m + 1, 2)
+    return np.roll(X.reshape(-1, 28, 28), (dy, dx), axis=(1, 2)).reshape(len(X), -1)
 
 
 if __name__ == "__main__":
     Xtr, Xte, ytr, yte = load_data()
     rng = np.random.default_rng(0)
     net = Net()
-    for epoch in range(1, 301):
-        # every epoch: the clean digits + a freshly messed-up copy of them
-        X = np.vstack([Xtr, augment(Xtr, rng)])
-        y = np.concatenate([ytr, ytr])
-        idx = rng.permutation(len(X))
-        for s in range(0, len(X), 64):
+    EPOCHS = 25
+    for epoch in range(1, EPOCHS + 1):
+        idx = rng.permutation(len(Xtr))
+        for s in range(0, len(idx), 64):
             b = idx[s:s + 64]
-            loss = net.train_step(X[b], y[b])
-        if epoch % 30 == 0:
-            print(f"epoch {epoch:3d}  loss {loss:.3f}  test acc {net.accuracy(Xte, yte):.3f}")
+            loss = net.train_step(shift_batch(Xtr[b], rng), ytr[b], lr=0.1)
+        print(f"epoch {epoch:2d}/{EPOCHS}  loss {loss:.3f}  test acc {net.accuracy(Xte, yte):.3f}")
     net.save()
     print("saved weights.npz")
