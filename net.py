@@ -97,15 +97,40 @@ def load_data():
     return train_test_split(X, y, test_size=0.2, random_state=0)
 
 
+def _shift(X, dx, dy):
+    """Move each 8x8 image by (dx, dy) pixels, filling the edge with zeros."""
+    img = X.reshape(-1, 8, 8)
+    out = np.zeros_like(img)
+    for k in range(len(img)):
+        sy, sx = dy[k], dx[k]
+        src = img[k][max(0, -sy):8 - max(0, sy), max(0, -sx):8 - max(0, sx)]
+        out[k][max(0, sy):max(0, sy) + src.shape[0], max(0, sx):max(0, sx) + src.shape[1]] = src
+    return out.reshape(len(X), -1)
+
+
+def augment(X, rng, p_shift=0.5, bright=0.7, noise=0.04):
+    """Make messy copies: random 1px shifts, fainter strokes, noise (like phone drawings)."""
+    n = len(X)
+    moved = rng.random(n) < p_shift
+    dx = np.where(moved, rng.integers(-1, 2, n), 0)
+    dy = np.where(moved, rng.integers(-1, 2, n), 0)
+    Xa = _shift(X, dx, dy) * rng.uniform(bright, 1.0, (n, 1)) + rng.normal(0, noise, X.shape)
+    return np.clip(Xa, 0, 1)
+
+
 if __name__ == "__main__":
     Xtr, Xte, ytr, yte = load_data()
+    rng = np.random.default_rng(0)
     net = Net()
-    for epoch in range(1, 201):
-        idx = np.random.permutation(len(Xtr))
-        for s in range(0, len(Xtr), 64):
+    for epoch in range(1, 301):
+        # every epoch: the clean digits + a freshly messed-up copy of them
+        X = np.vstack([Xtr, augment(Xtr, rng)])
+        y = np.concatenate([ytr, ytr])
+        idx = rng.permutation(len(X))
+        for s in range(0, len(X), 64):
             b = idx[s:s + 64]
-            loss = net.train_step(Xtr[b], ytr[b])
-        if epoch % 20 == 0:
+            loss = net.train_step(X[b], y[b])
+        if epoch % 30 == 0:
             print(f"epoch {epoch:3d}  loss {loss:.3f}  test acc {net.accuracy(Xte, yte):.3f}")
     net.save()
     print("saved weights.npz")
