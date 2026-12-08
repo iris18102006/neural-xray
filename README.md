@@ -2,7 +2,7 @@
 
 A tiny neural network that recognizes handwritten digits, built from scratch with NumPy (no PyTorch, no TensorFlow), and shown live in 3D so you can **see it think**, and **break it on purpose**.
 
-Draw a digit on your phone. The big screen lights up: every ball is a neuron, every line is a connection. Cyan lines excite, magenta lines inhibit.
+Draw a digit on your phone. The big screen lights up: every ball is a neuron, every line is a connection. Cyan lines excite, magenta lines inhibit. 
 
 ## What it does
 
