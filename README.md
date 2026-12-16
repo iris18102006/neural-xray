@@ -6,6 +6,8 @@ A tiny neural network that recognizes handwritten digits, built from scratch wit
 
 Draw a digit on your phone. The big screen lights up: every ball is a neuron, every line is a connection. Cyan lines excite, magenta lines inhibit. 
 
+![Python](https://img.shields.io/badge/Python-3-blue) ![NumPy](https://img.shields.io/badge/NumPy-from%20scratch-013243) ![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket-009688) ![Three.js](https://img.shields.io/badge/Three.js-3D-black)
+
 ## What it does
 
 - **Draw on your phone**: open `/draw`, write a digit 0-9, and the network guesses it in real time while you draw.
