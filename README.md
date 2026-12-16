@@ -108,6 +108,14 @@ The first run downloads MNIST (~11 MB), so do it once while online. After that i
 
 If the phone cannot connect, check the firewall (`sudo ufw allow 8000`) or use your phone's hotspot, since some wifi networks block devices from talking to each other.
 
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Phone cannot connect | Same network, `http://`, port 8000 open |
+| Port already in use | Stop the other server using port 8000 |
+| Accuracy stays low | Press `reset` |
+
 ## Files
 
 | File | What it does |
