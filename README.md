@@ -24,6 +24,17 @@ Draw a digit on your phone. The big screen lights up: every ball is a neuron, ev
 - **Random digit**: feed the net a test image it never trained on.
 - **Add noise**: scramble the weights and watch the net fall apart. Hit *reset* to fix it.
 
+## Controls
+
+| Action | Effect |
+|---|---|
+| Click a hidden neuron | Kills it |
+| Drag | Orbits the camera |
+| `random digit` | Runs a random MNIST test image |
+| `add noise` | Adds random noise to all weights |
+| `revive neurons` | Brings killed neurons back (noise stays) |
+| `reset` | Restores the saved weights and all neurons |
+
 ## How it works
 
 1. Your drawing is cropped, scaled to fit a 20x20 box and centered by its center of mass inside a 28x28 image, the same recipe used to make MNIST. The page shows this as "what the net sees".
