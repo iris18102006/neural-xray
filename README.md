@@ -73,6 +73,13 @@ That is 13,002 trainable weights and biases.
 - 25 epochs, He initialization
 - Each batch is shifted by up to 2 pixels
 
+### Reading the 3D view
+
+- Brighter, bigger balls are more active neurons.
+- Cyan lines push the next neuron up, magenta lines push it down.
+- Dark red balls are dead neurons.
+- Hidden layers are scaled to their strongest neuron, so brightness compares neurons within a layer.
+
 ## Run it
 
 ```bash
