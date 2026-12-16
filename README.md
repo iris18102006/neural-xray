@@ -8,6 +8,14 @@ Draw a digit on your phone. The big screen lights up: every ball is a neuron, ev
 
 ![Python](https://img.shields.io/badge/Python-3-blue) ![NumPy](https://img.shields.io/badge/NumPy-from%20scratch-013243) ![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket-009688) ![Three.js](https://img.shields.io/badge/Three.js-3D-black)
 
+## Contents
+
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Run it](#run-it)
+- [Files](#files)
+- [Why](#why)
+
 ## What it does
 
 - **Draw on your phone**: open `/draw`, write a digit 0-9, and the network guesses it in real time while you draw.
