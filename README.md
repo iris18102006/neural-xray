@@ -11,6 +11,7 @@ Draw a digit on your phone. The big screen lights up: every ball is a neuron, ev
 ## Contents
 
 - [What it does](#what-it-does)
+- [Controls](#controls)
 - [How it works](#how-it-works)
 - [Run it](#run-it)
 - [Files](#files)
