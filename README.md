@@ -116,6 +116,15 @@ If the phone cannot connect, check the firewall (`sudo ufw allow 8000`) or use y
 | Port already in use | Stop the other server using port 8000 |
 | Accuracy stays low | Press `reset` |
 
+### Demo checklist
+
+1. Run the server once while online.
+2. Connect the laptop and phones to the same hotspot.
+3. Open the big screen and press `reset`.
+4. Test one drawing from a phone.
+
+Everyone connected shares one network, so anyone on it can change what the big screen shows.
+
 ## Files
 
 | File | What it does |
