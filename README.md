@@ -66,6 +66,13 @@ flowchart LR
 
 That is 13,002 trainable weights and biases.
 
+### Training
+
+- Loss: cross-entropy, with backpropagation written by hand
+- Optimizer: plain mini-batch gradient descent (batch 64, learning rate 0.1)
+- 25 epochs, He initialization
+- Each batch is shifted by up to 2 pixels
+
 ## Run it
 
 ```bash
