@@ -98,6 +98,10 @@ pip install -r requirements.txt
 python server.py
 ```
 
+Trained weights are included, so training is optional. `python net.py` retrains and overwrites `weights.npz`.
+
+The first run downloads MNIST (~11 MB), so do it once while online. After that it works without internet.
+
 - Big screen: http://localhost:8000
 - Phone (same wifi): `http://YOUR_LAPTOP_IP:8000/draw`
   Find your IP with `hostname -I`. It must be `http://`, not `https://`.
