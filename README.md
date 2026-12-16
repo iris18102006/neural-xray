@@ -45,6 +45,16 @@ Draw a digit on your phone. The big screen lights up: every ball is a neuron, ev
 
 The network is trained on MNIST (60,000 handwritten digits) and reaches about **95% test accuracy**. Training uses random shifts so it does not depend on the exact position of the digit.
 
+### Architecture
+
+```mermaid
+flowchart LR
+  P[Phone /draw] -- 784 pixels --> S[FastAPI server]
+  S --> N[NumPy network]
+  N -- activations --> S
+  S -- WebSocket --> B[Big screen, Three.js]
+```
+
 ## Run it
 
 ```bash
