@@ -86,6 +86,8 @@ Killing a neuron forces its output to 0. Noise adds random values to every weigh
 
 ## Run it
 
+You need Python 3 and a browser. Three.js is included in `vendor/`.
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate        # fish: source venv/bin/activate.fish
