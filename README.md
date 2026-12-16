@@ -134,6 +134,8 @@ Everyone connected shares one network, so anyone on it can change what the big s
 | `xray.html` | The 3D big-screen view (Three.js) |
 | `draw.html` | The phone drawing page |
 | `weights.npz` | The trained weights |
+| `requirements.txt` | Python dependencies |
+| `vendor/` | Local copy of Three.js, for offline use |
 
 ## Why
 
