@@ -137,6 +137,11 @@ Everyone connected shares one network, so anyone on it can change what the big s
 | `requirements.txt` | Python dependencies |
 | `vendor/` | Local copy of Three.js, for offline use |
 
+## Limitations
+
+- Only recognizes single digits, not letters.
+- A small network on purpose, so it can be drawn on screen. It will get some drawings wrong.
+
 ## Why
 
 AI often feels like magic, a black box nobody understands. This project shows it is just lots of simple neurons passing numbers to each other, and that you can see exactly what happens when you damage it.
