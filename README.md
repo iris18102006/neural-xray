@@ -21,6 +21,7 @@ Draw a digit on your phone. The big screen lights up: every ball is a neuron, ev
 - **Draw on your phone**: open `/draw`, write a digit 0-9, and the network guesses it in real time while you draw.
 - **3D X-ray view**: the big screen shows all four layers (784 -> 16 -> 16 -> 10) and how the signal flows through them.
 - **Kill neurons**: click a hidden neuron to switch it off and watch accuracy drop. Kill one or two and almost nothing changes (the net has backups). Kill many in one layer and it starts to fail.
+- **Random digit**: feed the net a test image it never trained on.
 - **Add noise**: scramble the weights and watch the net fall apart. Hit *reset* to fix it.
 
 ## How it works
