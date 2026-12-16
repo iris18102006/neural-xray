@@ -80,6 +80,10 @@ That is 13,002 trainable weights and biases.
 - Dark red balls are dead neurons.
 - Hidden layers are scaled to their strongest neuron, so brightness compares neurons within a layer.
 
+### How breaking works
+
+Killing a neuron forces its output to 0. Noise adds random values to every weight. The accuracy on screen is recalculated on the 10,000 MNIST test images after each change.
+
 ## Run it
 
 ```bash
