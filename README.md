@@ -95,7 +95,6 @@ python3 -m venv venv
 source venv/bin/activate        # fish: source venv/bin/activate.fish
 pip install -r requirements.txt
 
-python net.py                   # downloads MNIST once (~11 MB) and trains (1-2 min)
 python server.py
 ```
 
