@@ -89,6 +89,8 @@ Killing a neuron forces its output to 0. Noise adds random values to every weigh
 You need Python 3 and a browser. Three.js is included in `vendor/`.
 
 ```bash
+git clone https://github.com/iris18102006/neural-xray
+cd neural-xray
 python3 -m venv venv
 source venv/bin/activate        # fish: source venv/bin/activate.fish
 pip install -r requirements.txt
