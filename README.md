@@ -55,6 +55,17 @@ flowchart LR
   S -- WebSocket --> B[Big screen, Three.js]
 ```
 
+### The network
+
+| Layer | Neurons | Activation |
+|---|---|---|
+| Input | 784 (28x28 pixels) | none |
+| Hidden 1 | 16 | ReLU |
+| Hidden 2 | 16 | ReLU |
+| Output | 10 (digits 0-9) | softmax |
+
+That is 13,002 trainable weights and biases.
+
 ## Run it
 
 ```bash
